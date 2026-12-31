@@ -8,10 +8,16 @@ const SPAWN_POSITION = Vector3(0.0, 0.15, 12.0)
 const OBJECTIVE_POSITION = Vector3(12.0, 0.0, -10.0)
 const GROUND_TEXTURE = "res://assets/textures/ground.png"
 const STONE_TEXTURE = "res://assets/textures/stone.png"
+const SANDSTONE_TEXTURE = "res://assets/textures/sandstone.png"
 const WOOD_TEXTURE = "res://assets/textures/wood.png"
 const PILLAR_MODEL = "res://assets/models/pillar.glb"
 const ROCK_MODEL = "res://assets/models/rock.glb"
 const CRATE_MODEL = "res://assets/models/crate.glb"
+const PINE_MODEL = "res://assets/models/pine.glb"
+const GRASS_MODEL = "res://assets/models/grass.glb"
+const FLOWER_MODEL = "res://assets/models/flower.glb"
+const FLOWER_PURPLE_MODEL = "res://assets/models/flower_purple.glb"
+const CANYON_MODEL = "res://assets/models/canyon.glb"
 
 var player
 var camera_rig
@@ -26,6 +32,7 @@ func _ready() -> void:
 	_setup_ground()
 	_setup_boundaries()
 	_setup_landmarks()
+	_setup_meadow()
 	_setup_player_and_camera()
 	_setup_objective()
 	_setup_ui()
@@ -79,23 +86,23 @@ func _setup_environment() -> void:
 
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.12, 0.25, 0.48)
-	sky_material.sky_horizon_color = Color(0.65, 0.78, 0.88)
-	sky_material.ground_bottom_color = Color(0.12, 0.18, 0.16)
-	sky_material.ground_horizon_color = Color(0.65, 0.78, 0.88)
+	sky_material.sky_top_color = Color(0.20, 0.48, 0.82)
+	sky_material.sky_horizon_color = Color(0.72, 0.88, 0.96)
+	sky_material.ground_bottom_color = Color(0.24, 0.34, 0.20)
+	sky_material.ground_horizon_color = Color(0.72, 0.88, 0.96)
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.65, 0.75, 0.9)
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_color = Color(0.78, 0.86, 0.95)
+	environment.ambient_light_energy = 0.8
 	world_environment.environment = environment
 	add_child(world_environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.light_color = Color(1.0, 0.92, 0.75)
-	sun.light_energy = 1.2
+	sun.light_color = Color(1.0, 0.94, 0.80)
+	sun.light_energy = 1.35
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -113,7 +120,7 @@ func _setup_ground() -> void:
 	box_mesh.size = Vector3(40.0, 0.4, 40.0)
 	ground_mesh.mesh = box_mesh
 	ground_mesh.material_override = _make_textured_material(
-		Color(0.95, 1.0, 0.95), GROUND_TEXTURE, 8.0
+		Color(0.95, 1.0, 0.90), GROUND_TEXTURE, 8.0
 	)
 	ground.add_child(ground_mesh)
 
@@ -123,25 +130,11 @@ func _setup_ground() -> void:
 	collision.shape = shape
 	ground.add_child(collision)
 
-	# A subtle grid makes movement and scale easy to read.
-	for index in range(-4, 5):
-		_add_flat_box(
-			Vector3(index * 4.0, 0.012, 0.0),
-			Vector3(0.035, 0.024, 40.0),
-			Color(0.24, 0.40, 0.31)
-		)
-		_add_flat_box(
-			Vector3(0.0, 0.012, index * 4.0),
-			Vector3(40.0, 0.024, 0.035),
-			Color(0.24, 0.40, 0.31)
-		)
-
-
 func _setup_boundaries() -> void:
-	_add_wall(Vector3(-20.0, 0.5, 0.0), Vector3(0.4, 1.0, 40.0))
-	_add_wall(Vector3(20.0, 0.5, 0.0), Vector3(0.4, 1.0, 40.0))
-	_add_wall(Vector3(0.0, 0.5, -20.0), Vector3(40.0, 1.0, 0.4))
-	_add_wall(Vector3(0.0, 0.5, 20.0), Vector3(40.0, 1.0, 0.4))
+	_add_wall(Vector3(-20.0, 3.0, 0.0), Vector3(0.4, 6.0, 40.0))
+	_add_wall(Vector3(20.0, 3.0, 0.0), Vector3(0.4, 6.0, 40.0))
+	_add_wall(Vector3(0.0, 3.0, -20.0), Vector3(40.0, 6.0, 0.4))
+	_add_wall(Vector3(0.0, 3.0, 20.0), Vector3(40.0, 6.0, 0.4))
 
 
 func _setup_landmarks() -> void:
@@ -150,15 +143,37 @@ func _setup_landmarks() -> void:
 		Color(0.48, 0.52, 0.55), PILLAR_MODEL
 	)
 	_add_obstacle(
-		Vector3(5.0, 0.75, 4.0), Vector3(1.5, 1.5, 1.5),
-		Color(0.55, 0.32, 0.14), CRATE_MODEL
-	)
-	_add_obstacle(
 		Vector3(-4.0, 0.8, -8.0), Vector3(1.6, 1.6, 1.6),
 		Color(0.38, 0.42, 0.45), ROCK_MODEL
 	)
 
-	# Flat stones form a loose visual trail toward the beacon.
+	# Wooden crates form small stacks like the reference's supply props.
+	_add_obstacle(
+		Vector3(5.0, 0.75, 4.0), Vector3(1.5, 1.5, 1.5),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL
+	)
+	_add_obstacle(
+		Vector3(6.4, 0.55, 4.6), Vector3(1.1, 1.1, 1.1),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL, "", 0.35
+	)
+	_add_obstacle(
+		Vector3(5.1, 2.0, 4.1), Vector3(1.0, 1.0, 1.0),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL, "", -0.20
+	)
+	_add_obstacle(
+		Vector3(-10.0, 0.65, 8.0), Vector3(1.3, 1.3, 1.3),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL, "", 0.25
+	)
+	_add_obstacle(
+		Vector3(-11.2, 0.5, 8.4), Vector3(1.0, 1.0, 1.0),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL, "", -0.15
+	)
+	_add_obstacle(
+		Vector3(-10.1, 1.8, 8.1), Vector3(1.0, 1.0, 1.0),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL, "", 0.40
+	)
+
+	# Flat sandstone stepping stones form a loose trail toward the beacon.
 	var path_points = [
 		Vector2(0.0, 8.0),
 		Vector2(2.0, 5.0),
@@ -171,18 +186,109 @@ func _setup_landmarks() -> void:
 		_add_flat_box(
 			Vector3(point.x, 0.025, point.y),
 			Vector3(1.25, 0.05, 1.25),
-			Color(0.95, 0.92, 0.82), STONE_TEXTURE
+			Color(1.0, 0.82, 0.62), SANDSTONE_TEXTURE
 		)
 
 	# A wooden sign marks the spawn area and demonstrates the wood texture.
 	_add_obstacle(
 		Vector3(2.0, 0.6, 9.0), Vector3(0.18, 1.2, 0.18),
-		Color(0.36, 0.20, 0.10)
+		Color(0.36, 0.20, 0.10), "", WOOD_TEXTURE
 	)
 	_add_obstacle(
 		Vector3(2.0, 1.25, 9.0), Vector3(1.4, 0.7, 0.12),
 		Color(1.0, 0.92, 0.78), "", WOOD_TEXTURE
 	)
+	_add_obstacle(
+		Vector3(-2.0, 0.5, 10.0), Vector3(0.16, 1.0, 0.16),
+		Color(0.36, 0.20, 0.10), "", WOOD_TEXTURE
+	)
+	_add_obstacle(
+		Vector3(-2.0, 1.0, 10.0), Vector3(1.2, 0.16, 0.16),
+		Color(0.75, 0.48, 0.24), "", WOOD_TEXTURE
+	)
+
+	# Tiered formations and taller boundary walls create a bright canyon bowl.
+	_add_obstacle(
+		Vector3(-15.0, 4.0, -17.0), Vector3(10.0, 8.0, 5.0),
+		Color(1.0, 0.82, 0.68), CANYON_MODEL, "", 0.12
+	)
+	_add_obstacle(
+		Vector3(-5.0, 5.0, -18.0), Vector3(12.0, 10.0, 5.0),
+		Color(1.0, 0.82, 0.68), CANYON_MODEL, "", 0.38
+	)
+	_add_obstacle(
+		Vector3(6.0, 4.5, -18.0), Vector3(11.0, 9.0, 5.0),
+		Color(1.0, 0.82, 0.68), CANYON_MODEL, "", -0.22
+	)
+	_add_obstacle(
+		Vector3(16.0, 4.0, -17.0), Vector3(9.0, 8.0, 5.0),
+		Color(1.0, 0.82, 0.68), CANYON_MODEL, "", 0.28
+	)
+	_add_obstacle(
+		Vector3(-18.0, 3.0, 2.0), Vector3(4.0, 6.0, 10.0),
+		Color(1.0, 0.82, 0.68), CANYON_MODEL, "", 0.50
+	)
+	_add_obstacle(
+		Vector3(18.0, 3.0, -2.0), Vector3(4.0, 6.0, 10.0),
+		Color(1.0, 0.82, 0.68), CANYON_MODEL, "", -0.45
+	)
+
+	_add_tree(Vector3(-12.0, 0.0, 5.0), 6.0, 3.2, 0.20)
+	_add_tree(Vector3(-9.0, 0.0, -5.0), 5.0, 2.8, -0.30)
+	_add_tree(Vector3(9.0, 0.0, 5.0), 6.0, 3.4, 0.40)
+	_add_tree(Vector3(14.0, 0.0, -4.0), 7.0, 3.2, -0.20)
+	_add_tree(Vector3(-14.0, 0.0, -10.0), 6.5, 3.0, 0.50)
+	_add_tree(Vector3(7.0, 0.0, -13.0), 5.5, 2.8, -0.40)
+	_add_tree(Vector3(-3.0, 0.0, -14.0), 5.0, 2.6, 0.10)
+	_add_tree(Vector3(15.0, 0.0, 10.0), 7.0, 3.5, -0.30)
+
+
+func _add_tree(
+	position: Vector3, height: float, width: float, rotation_y: float
+) -> void:
+	_add_obstacle(
+		Vector3(position.x, height * 0.5, position.z),
+		Vector3(width, height, width), Color(0.42, 0.78, 0.52),
+		PINE_MODEL, "", rotation_y
+	)
+
+
+func _setup_meadow() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 73021
+	for index in range(160):
+		var x := rng.randf_range(-18.0, 18.0)
+		var z := rng.randf_range(-18.0, 18.0)
+		if index < 100:
+			x = rng.randf_range(-13.0, 13.0)
+			z = rng.randf_range(2.0, 18.0)
+		var meadow_position := Vector3(x, 0.0, z)
+		if meadow_position.distance_to(SPAWN_POSITION) < 1.5:
+			continue
+		if meadow_position.distance_to(OBJECTIVE_POSITION) < 1.5:
+			continue
+		var visual_scale := Vector3(
+			rng.randf_range(0.65, 1.25),
+			rng.randf_range(0.65, 1.35),
+			rng.randf_range(0.65, 1.25)
+		)
+		_add_meadow_model(
+			GRASS_MODEL, meadow_position, visual_scale,
+			rng.randf_range(0.0, PI * 2.0), Color(0.72, 1.0, 0.48)
+		)
+
+	for index in range(24):
+		var flower_model: String = FLOWER_MODEL
+		if index % 3 == 0:
+			flower_model = FLOWER_PURPLE_MODEL
+		var flower_position := Vector3(
+			rng.randf_range(-16.0, 16.0), 0.0, rng.randf_range(-15.0, 17.0)
+		)
+		var flower_scale := Vector3.ONE * rng.randf_range(0.65, 1.05)
+		_add_meadow_model(
+			flower_model, flower_position, flower_scale,
+			rng.randf_range(0.0, PI * 2.0), Color(0.82, 0.78, 1.0)
+		)
 
 
 func _setup_ui() -> void:
@@ -284,7 +390,7 @@ func _add_wall(position: Vector3, size: Vector3) -> void:
 	box.size = size
 	mesh_instance.mesh = box
 	mesh_instance.material_override = _make_textured_material(
-		Color(0.95, 0.97, 1.0), STONE_TEXTURE, 2.0
+		Color(1.0, 0.82, 0.68), SANDSTONE_TEXTURE, 4.0
 	)
 	wall.add_child(mesh_instance)
 
@@ -297,10 +403,11 @@ func _add_wall(position: Vector3, size: Vector3) -> void:
 
 func _add_obstacle(
 	center: Vector3, size: Vector3, color: Color, model_path: String = "",
-	texture_path: String = ""
+	texture_path: String = "", rotation_y: float = 0.0
 ) -> void:
 	var body := StaticBody3D.new()
 	body.position = center
+	body.rotation.y = rotation_y
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add_child(body)
@@ -343,8 +450,34 @@ func _add_flat_box(
 	add_child(mesh_instance)
 
 
+func _add_meadow_model(
+	path: String, position: Vector3, visual_scale: Vector3,
+	rotation_y: float, fallback_color: Color
+) -> void:
+	var visual := _add_model_visual(
+		self, path, position, visual_scale, rotation_y
+	)
+	if visual != null:
+		return
+
+	# Keep a simple primitive visible if a decorative GLB cannot be imported.
+	var fallback := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(
+		0.16 * visual_scale.x, 0.55 * visual_scale.y, 0.16 * visual_scale.z
+	)
+	fallback.mesh = box
+	fallback.position = position + Vector3(0.0, 0.275 * visual_scale.y, 0.0)
+	fallback.rotation.y = rotation_y
+	fallback.material_override = _make_textured_material(
+		fallback_color, GROUND_TEXTURE, 1.0
+	)
+	add_child(fallback)
+
+
 func _add_model_visual(
-	parent: Node, path: String, local_position: Vector3, visual_scale: Vector3
+	parent: Node, path: String, local_position: Vector3, visual_scale: Vector3,
+	rotation_y: float = 0.0
 ) -> Node3D:
 	var resource = load(path)
 	if resource is PackedScene:
@@ -354,6 +487,7 @@ func _add_model_visual(
 		instance.name = "LevelAsset"
 		instance.position = local_position
 		instance.scale = visual_scale
+		instance.rotation.y = rotation_y
 		parent.add_child(instance)
 		return instance
 	if resource is Mesh:
@@ -361,6 +495,7 @@ func _add_model_visual(
 		mesh_instance.mesh = resource
 		mesh_instance.position = local_position
 		mesh_instance.scale = visual_scale
+		mesh_instance.rotation.y = rotation_y
 		parent.add_child(mesh_instance)
 		return mesh_instance
 	return null

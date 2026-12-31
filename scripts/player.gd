@@ -29,7 +29,7 @@ func _ready() -> void:
 	# Use the authored model when available, with a primitive fallback.
 	if not _add_character_model():
 		_add_primitive_body()
-	_add_face()
+		_add_face()
 	_add_emblem()
 
 
@@ -138,7 +138,7 @@ func _add_emblem() -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.34, 0.34)
 	emblem.mesh = quad
-	emblem.position = Vector3(0.0, 1.0, 0.39)
+	emblem.position = Vector3(0.0, 1.0, 0.405)
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = texture
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

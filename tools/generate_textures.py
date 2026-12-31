@@ -93,12 +93,48 @@ def wood_pixel(x, y):
 def ground_pixel(x, y):
     grain = noise(x, y, 61)
     patch = math.sin(x * 0.051) + math.cos(y * 0.067)
-    if grain > 0.82:
-        return clamp(91 + grain * 35), clamp(72 + grain * 25), clamp(42 + grain * 18)
-    red = 48 + patch * 8 + grain * 20
-    green = 91 + patch * 15 + grain * 30
-    blue = 48 + patch * 7 + grain * 18
+    if grain > 0.90:
+        return clamp(105 + grain * 35), clamp(82 + grain * 25), clamp(42 + grain * 18)
+    red = 65 + patch * 12 + grain * 35
+    green = 145 + patch * 20 + grain * 45
+    blue = 55 + patch * 8 + grain * 25
     return clamp(red), clamp(green), clamp(blue)
+
+
+def foliage_pixel(x, y):
+    grain = noise(x, y, 73)
+    needles = 20 if (x + 2 * y) % 11 < 2 else -12
+    red = 45 + grain * 35 + needles * 0.25
+    green = 140 + grain * 65 + needles
+    blue = 48 + grain * 30 + needles * 0.35
+    return clamp(red), clamp(green), clamp(blue)
+
+
+def bark_pixel(x, y):
+    grain = math.sin(x * 0.24 + math.sin(y * 0.035) * 2.0)
+    variation = noise(x, y, 83) - 0.5
+    red = 82 + grain * 20 + variation * 24
+    green = 48 + grain * 13 + variation * 16
+    blue = 26 + grain * 8 + variation * 10
+    return clamp(red), clamp(green), clamp(blue)
+
+
+def sandstone_pixel(x, y):
+    grain = noise(x, y, 97)
+    strata = math.sin(y * 0.11 + math.sin(x * 0.025) * 2.0) * 14
+    red = 188 + strata + grain * 30
+    green = 105 + strata * 0.55 + grain * 22
+    blue = 55 + strata * 0.25 + grain * 14
+    return clamp(red), clamp(green), clamp(blue)
+
+
+def robot_armor_pixel(x, y):
+    grain = noise(x, y, 107)
+    panel = -28 if x % 64 < 2 or y % 64 < 2 else 0
+    highlight = 18 if x % 64 in (3, 4) or y % 64 in (3, 4) else 0
+    scratch = -22 if (x * 5 + y * 2) % 149 < 2 else 0
+    value = clamp(218 + grain * 30 + panel + highlight + scratch)
+    return value, clamp(value + 2), clamp(value + 5)
 
 
 def point_in_polygon(x, y, polygon):
@@ -153,9 +189,13 @@ def emblem_pixel(x, y):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     save_png("explorer_surface.png", SIZE, SIZE, explorer_pixel)
+    save_png("robot_armor.png", SIZE, SIZE, robot_armor_pixel)
     save_png("stone.png", SIZE, SIZE, stone_pixel)
     save_png("wood.png", SIZE, SIZE, wood_pixel)
     save_png("ground.png", SIZE, SIZE, ground_pixel)
+    save_png("foliage.png", SIZE, SIZE, foliage_pixel)
+    save_png("bark.png", SIZE, SIZE, bark_pixel)
+    save_png("sandstone.png", SIZE, SIZE, sandstone_pixel)
     save_png("explorer_emblem.png", 128, 128, emblem_pixel, alpha=True)
 
 
