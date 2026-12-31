@@ -5,6 +5,8 @@ extends CharacterBody3D
 const SPEED := 5.5
 const JUMP_VELOCITY := 5.2
 const GRAVITY := 18.0
+const EXPLORER_MODEL = "res://assets/models/explorer.glb"
+const EXPLORER_EMBLEM = "res://assets/textures/explorer_emblem.svg"
 
 var camera_rig: Node3D
 var jump_requested := false
@@ -24,23 +26,11 @@ func _ready() -> void:
 	collision.position = Vector3(0.0, 0.9, 0.0)
 	add_child(collision)
 
-	var body_mesh := MeshInstance3D.new()
-	var capsule_mesh := CapsuleMesh.new()
-	capsule_mesh.radius = 0.38
-	capsule_mesh.height = 1.8
-	body_mesh.mesh = capsule_mesh
-	body_mesh.position = Vector3(0.0, 0.9, 0.0)
-	body_mesh.material_override = _make_material(Color(0.16, 0.55, 0.85))
-	add_child(body_mesh)
-
-	# A small face makes the character's facing direction easy to see.
-	var face := MeshInstance3D.new()
-	var face_mesh := BoxMesh.new()
-	face_mesh.size = Vector3(0.42, 0.16, 0.08)
-	face.mesh = face_mesh
-	face.position = Vector3(0.0, 1.25, -0.36)
-	face.material_override = _make_material(Color(0.95, 0.95, 0.75))
-	add_child(face)
+	# Use the authored model when available, with a primitive fallback.
+	if not _add_character_model():
+		_add_primitive_body()
+	_add_face()
+	_add_emblem()
 
 
 func _physics_process(delta: float) -> void:
@@ -97,6 +87,65 @@ func reset_position(spawn: Vector3) -> void:
 	velocity = Vector3.ZERO
 	rotation = Vector3.ZERO
 	jump_requested = false
+
+
+func _add_character_model() -> bool:
+	var resource = load(EXPLORER_MODEL)
+	if resource is PackedScene:
+		var model := resource.instantiate() as Node3D
+		if model == null:
+			return false
+		model.name = "ExplorerModel"
+		add_child(model)
+		return true
+	if resource is Mesh:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "ExplorerModel"
+		mesh_instance.mesh = resource
+		add_child(mesh_instance)
+		return true
+	return false
+
+
+func _add_primitive_body() -> void:
+	var body_mesh := MeshInstance3D.new()
+	var capsule_mesh := CapsuleMesh.new()
+	capsule_mesh.radius = 0.38
+	capsule_mesh.height = 1.8
+	body_mesh.mesh = capsule_mesh
+	body_mesh.position = Vector3(0.0, 0.9, 0.0)
+	body_mesh.material_override = _make_material(Color(0.16, 0.55, 0.85))
+	add_child(body_mesh)
+
+
+func _add_face() -> void:
+	# A small face makes the character's facing direction easy to see.
+	var face := MeshInstance3D.new()
+	var face_mesh := BoxMesh.new()
+	face_mesh.size = Vector3(0.42, 0.16, 0.08)
+	face.mesh = face_mesh
+	face.position = Vector3(0.0, 1.50, -0.36)
+	face.material_override = _make_material(Color(0.95, 0.95, 0.75))
+	add_child(face)
+
+
+func _add_emblem() -> void:
+	var texture = load(EXPLORER_EMBLEM)
+	if not (texture is Texture2D):
+		return
+
+	var emblem := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.34, 0.34)
+	emblem.mesh = quad
+	emblem.position = Vector3(0.0, 1.0, 0.39)
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = texture
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	emblem.material_override = material
+	add_child(emblem)
 
 
 func _make_material(color: Color) -> StandardMaterial3D:

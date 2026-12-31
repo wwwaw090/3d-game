@@ -1,6 +1,6 @@
 # 3D Exploration Demo
 
-A small, self-contained Godot 4.7.2 exploration prototype. It uses only primitive Godot meshes, so there are no external art or audio assets to download.
+A small, self-contained Godot 4.7.2 exploration prototype with original low-poly character and level assets. The models and textures are included in the repo, so there are no external art or audio assets to download.
 
 ## Run
 
@@ -22,12 +22,21 @@ A small, self-contained Godot 4.7.2 exploration prototype. It uses only primitiv
 
 Find and touch the **golden beacon** in the far corner of the small arena. The HUD shows your distance to it. When you reach it, the beacon turns green and the objective is complete.
 
+## Assets
+
+- `assets/models/explorer.glb` — low-poly explorer character
+- `assets/models/pillar.glb`, `rock.glb`, and `crate.glb` — level props
+- `assets/textures/` — original ground, stone, wood, and character-emblem textures
+- `tools/generate_models.py` — regenerates the GLB models using only Python's standard library
+
+See `assets/README.md` for asset details. Primitive fallbacks remain in the scripts if an asset cannot be imported.
+
 ## Project layout
 
 - `scenes/main.tscn` — main scene entry point
-- `scripts/main.gd` — world, HUD, objective state, and reset logic
-- `scripts/player.gd` — character mesh, movement, gravity, and jumping
+- `scripts/main.gd` — world, textured level, model props, HUD, objective state, and reset logic
+- `scripts/player.gd` — character model, movement, gravity, and jumping
 - `scripts/camera_rig.gd` — third-person follow, orbit, and zoom camera
 - `scripts/objective.gd` — beacon visuals, detection, and completion state
 
-The next natural additions are a proper character model, more levels, collectibles, and a save/checkpoint system.
+The next natural additions are more levels, collectibles, animation, and a save/checkpoint system.

@@ -6,6 +6,12 @@ const ObjectiveScript = preload("res://scripts/objective.gd")
 
 const SPAWN_POSITION = Vector3(0.0, 0.15, 12.0)
 const OBJECTIVE_POSITION = Vector3(12.0, 0.0, -10.0)
+const GROUND_TEXTURE = "res://assets/textures/ground.svg"
+const STONE_TEXTURE = "res://assets/textures/stone.svg"
+const WOOD_TEXTURE = "res://assets/textures/wood.svg"
+const PILLAR_MODEL = "res://assets/models/pillar.glb"
+const ROCK_MODEL = "res://assets/models/rock.glb"
+const CRATE_MODEL = "res://assets/models/crate.glb"
 
 var player
 var camera_rig
@@ -106,7 +112,9 @@ func _setup_ground() -> void:
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = Vector3(40.0, 0.4, 40.0)
 	ground_mesh.mesh = box_mesh
-	ground_mesh.material_override = _make_material(Color(0.16, 0.30, 0.23))
+	ground_mesh.material_override = _make_textured_material(
+		Color(0.72, 0.82, 0.68), GROUND_TEXTURE, 8.0
+	)
 	ground.add_child(ground_mesh)
 
 	var collision := CollisionShape3D.new()
@@ -137,9 +145,18 @@ func _setup_boundaries() -> void:
 
 
 func _setup_landmarks() -> void:
-	_add_obstacle(Vector3(-7.0, 0.6, 2.0), Vector3(2.0, 1.2, 2.0), Color(0.35, 0.38, 0.42))
-	_add_obstacle(Vector3(5.0, 0.45, 4.0), Vector3(1.5, 0.9, 1.5), Color(0.42, 0.34, 0.28))
-	_add_obstacle(Vector3(-4.0, 0.4, -8.0), Vector3(1.8, 0.8, 1.8), Color(0.35, 0.38, 0.42))
+	_add_obstacle(
+		Vector3(-7.0, 1.2, 2.0), Vector3(1.4, 2.4, 1.4),
+		Color(0.48, 0.52, 0.55), PILLAR_MODEL
+	)
+	_add_obstacle(
+		Vector3(5.0, 0.75, 4.0), Vector3(1.5, 1.5, 1.5),
+		Color(0.55, 0.32, 0.14), CRATE_MODEL
+	)
+	_add_obstacle(
+		Vector3(-4.0, 0.8, -8.0), Vector3(1.6, 1.6, 1.6),
+		Color(0.38, 0.42, 0.45), ROCK_MODEL
+	)
 
 	# Flat stones form a loose visual trail toward the beacon.
 	var path_points = [
@@ -154,8 +171,18 @@ func _setup_landmarks() -> void:
 		_add_flat_box(
 			Vector3(point.x, 0.025, point.y),
 			Vector3(1.25, 0.05, 1.25),
-			Color(0.55, 0.50, 0.36)
+			Color(0.72, 0.68, 0.55), STONE_TEXTURE
 		)
+
+	# A wooden sign marks the spawn area and demonstrates the wood texture.
+	_add_obstacle(
+		Vector3(2.0, 0.6, 9.0), Vector3(0.18, 1.2, 0.18),
+		Color(0.36, 0.20, 0.10)
+	)
+	_add_obstacle(
+		Vector3(2.0, 1.25, 9.0), Vector3(1.4, 0.7, 0.12),
+		Color(0.82, 0.62, 0.38), "", WOOD_TEXTURE
+	)
 
 
 func _setup_ui() -> void:
@@ -256,7 +283,9 @@ func _add_wall(position: Vector3, size: Vector3) -> void:
 	var box := BoxMesh.new()
 	box.size = size
 	mesh_instance.mesh = box
-	mesh_instance.material_override = _make_material(Color(0.25, 0.29, 0.32))
+	mesh_instance.material_override = _make_textured_material(
+		Color(0.78, 0.82, 0.85), STONE_TEXTURE, 2.0
+	)
 	wall.add_child(mesh_instance)
 
 	var collision := CollisionShape3D.new()
@@ -266,19 +295,31 @@ func _add_wall(position: Vector3, size: Vector3) -> void:
 	wall.add_child(collision)
 
 
-func _add_obstacle(center: Vector3, size: Vector3, color: Color) -> void:
+func _add_obstacle(
+	center: Vector3, size: Vector3, color: Color, model_path: String = "",
+	texture_path: String = ""
+) -> void:
 	var body := StaticBody3D.new()
 	body.position = center
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add_child(body)
 
-	var mesh_instance := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mesh_instance.mesh = box
-	mesh_instance.material_override = _make_material(color)
-	body.add_child(mesh_instance)
+	var model_added := false
+	if model_path != "":
+		model_added = _add_model_visual(
+			body, model_path, Vector3(0.0, -size.y * 0.5, 0.0), size
+		) != null
+	if not model_added:
+		var mesh_instance := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = size
+		mesh_instance.mesh = box
+		var material := _make_material(color)
+		if texture_path != "":
+			material = _make_textured_material(color, texture_path, 1.0)
+		mesh_instance.material_override = material
+		body.add_child(mesh_instance)
 
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -287,14 +328,53 @@ func _add_obstacle(center: Vector3, size: Vector3, color: Color) -> void:
 	body.add_child(collision)
 
 
-func _add_flat_box(position: Vector3, size: Vector3, color: Color) -> void:
+func _add_flat_box(
+	position: Vector3, size: Vector3, color: Color, texture_path: String = ""
+) -> void:
 	var mesh_instance := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
 	mesh_instance.mesh = box
 	mesh_instance.position = position
-	mesh_instance.material_override = _make_material(color)
+	var material := _make_material(color)
+	if texture_path != "":
+		material = _make_textured_material(color, texture_path, 1.0)
+	mesh_instance.material_override = material
 	add_child(mesh_instance)
+
+
+func _add_model_visual(
+	parent: Node, path: String, local_position: Vector3, visual_scale: Vector3
+) -> Node3D:
+	var resource = load(path)
+	if resource is PackedScene:
+		var instance := resource.instantiate() as Node3D
+		if instance == null:
+			return null
+		instance.name = "LevelAsset"
+		instance.position = local_position
+		instance.scale = visual_scale
+		parent.add_child(instance)
+		return instance
+	if resource is Mesh:
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.mesh = resource
+		mesh_instance.position = local_position
+		mesh_instance.scale = visual_scale
+		parent.add_child(mesh_instance)
+		return mesh_instance
+	return null
+
+
+func _make_textured_material(
+	color: Color, texture_path: String, uv_scale: float = 1.0
+) -> StandardMaterial3D:
+	var material := _make_material(color)
+	var texture = load(texture_path)
+	if texture is Texture2D:
+		material.albedo_texture = texture
+		material.uv1_scale = Vector3(uv_scale, uv_scale, 1.0)
+	return material
 
 
 func _make_material(color: Color) -> StandardMaterial3D:
