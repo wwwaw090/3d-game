@@ -6,9 +6,9 @@ const ObjectiveScript = preload("res://scripts/objective.gd")
 
 const SPAWN_POSITION = Vector3(0.0, 0.15, 12.0)
 const OBJECTIVE_POSITION = Vector3(12.0, 0.0, -10.0)
-const GROUND_TEXTURE = "res://assets/textures/ground.svg"
-const STONE_TEXTURE = "res://assets/textures/stone.svg"
-const WOOD_TEXTURE = "res://assets/textures/wood.svg"
+const GROUND_TEXTURE = "res://assets/textures/ground.png"
+const STONE_TEXTURE = "res://assets/textures/stone.png"
+const WOOD_TEXTURE = "res://assets/textures/wood.png"
 const PILLAR_MODEL = "res://assets/models/pillar.glb"
 const ROCK_MODEL = "res://assets/models/rock.glb"
 const CRATE_MODEL = "res://assets/models/crate.glb"
@@ -113,7 +113,7 @@ func _setup_ground() -> void:
 	box_mesh.size = Vector3(40.0, 0.4, 40.0)
 	ground_mesh.mesh = box_mesh
 	ground_mesh.material_override = _make_textured_material(
-		Color(0.72, 0.82, 0.68), GROUND_TEXTURE, 8.0
+		Color(0.95, 1.0, 0.95), GROUND_TEXTURE, 8.0
 	)
 	ground.add_child(ground_mesh)
 
@@ -171,7 +171,7 @@ func _setup_landmarks() -> void:
 		_add_flat_box(
 			Vector3(point.x, 0.025, point.y),
 			Vector3(1.25, 0.05, 1.25),
-			Color(0.72, 0.68, 0.55), STONE_TEXTURE
+			Color(0.95, 0.92, 0.82), STONE_TEXTURE
 		)
 
 	# A wooden sign marks the spawn area and demonstrates the wood texture.
@@ -181,7 +181,7 @@ func _setup_landmarks() -> void:
 	)
 	_add_obstacle(
 		Vector3(2.0, 1.25, 9.0), Vector3(1.4, 0.7, 0.12),
-		Color(0.82, 0.62, 0.38), "", WOOD_TEXTURE
+		Color(1.0, 0.92, 0.78), "", WOOD_TEXTURE
 	)
 
 
@@ -284,7 +284,7 @@ func _add_wall(position: Vector3, size: Vector3) -> void:
 	box.size = size
 	mesh_instance.mesh = box
 	mesh_instance.material_override = _make_textured_material(
-		Color(0.78, 0.82, 0.85), STONE_TEXTURE, 2.0
+		Color(0.95, 0.97, 1.0), STONE_TEXTURE, 2.0
 	)
 	wall.add_child(mesh_instance)
 

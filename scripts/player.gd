@@ -6,7 +6,7 @@ const SPEED := 5.5
 const JUMP_VELOCITY := 5.2
 const GRAVITY := 18.0
 const EXPLORER_MODEL = "res://assets/models/explorer.glb"
-const EXPLORER_EMBLEM = "res://assets/textures/explorer_emblem.svg"
+const EXPLORER_EMBLEM = "res://assets/textures/explorer_emblem.png"
 
 var camera_rig: Node3D
 var jump_requested := false

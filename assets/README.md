@@ -4,22 +4,28 @@ These assets were created for the exploration demo; no third-party models or tex
 
 ## Models
 
-- `models/explorer.glb` — low-poly explorer character, origin at the feet
-- `models/pillar.glb` — ruined stone pillar, normalized to one unit high
-- `models/rock.glb` — low-poly rock, normalized to one unit high
-- `models/crate.glb` — supply crate, normalized to one unit high
+- `models/explorer.glb` — UV-mapped low-poly explorer character, origin at the feet
+- `models/pillar.glb` — textured ruined stone pillar, normalized to one unit high
+- `models/rock.glb` — textured low-poly rock, normalized to one unit high
+- `models/crate.glb` — textured supply crate, normalized to one unit high
 
-The models use embedded glTF materials and require no external model files. They can be regenerated with:
+The GLB files contain UV coordinates, embedded PNG textures, and glTF materials, so they are self-contained. To regenerate the textures and models:
 
 ```sh
+python3 tools/generate_textures.py
 python3 tools/generate_models.py
 ```
 
+Both generators use only Python's standard library.
+
 ## Textures
 
-- `textures/ground.svg` — tileable grass and soil
-- `textures/stone.svg` — tileable stone blocks
-- `textures/wood.svg` — tileable wood planks
-- `textures/explorer_emblem.svg` — transparent character backpack emblem
+Runtime PNG textures:
 
-Godot imports the SVG files as textures when the project is opened in the editor.
+- `textures/ground.png` — detailed tileable grass and soil
+- `textures/stone.png` — detailed tileable stone blocks
+- `textures/wood.png` — detailed tileable wood grain
+- `textures/explorer_surface.png` — subtle fabric, stitching, and wear for the character
+- `textures/explorer_emblem.png` — transparent character backpack emblem
+
+Editable SVG source variants are also included for the ground, stone, wood, and emblem. Godot imports the PNG files as textures when the project is opened in the editor.

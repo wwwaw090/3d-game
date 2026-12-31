@@ -1,6 +1,6 @@
 # 3D Exploration Demo
 
-A small, self-contained Godot 4.7.2 exploration prototype with original low-poly character and level assets. The models and textures are included in the repo, so there are no external art or audio assets to download.
+A small, self-contained Godot 4.7.2 exploration prototype with original textured low-poly character and level assets. The UV-mapped models and PNG textures are included in the repo, so there are no external art or audio assets to download.
 
 ## Run
 
@@ -24,10 +24,10 @@ Find and touch the **golden beacon** in the far corner of the small arena. The H
 
 ## Assets
 
-- `assets/models/explorer.glb` — low-poly explorer character
-- `assets/models/pillar.glb`, `rock.glb`, and `crate.glb` — level props
-- `assets/textures/` — original ground, stone, wood, and character-emblem textures
-- `tools/generate_models.py` — regenerates the GLB models using only Python's standard library
+- `assets/models/explorer.glb` — UV-mapped, textured low-poly explorer character
+- `assets/models/pillar.glb`, `rock.glb`, and `crate.glb` — textured level props with embedded PNG materials
+- `assets/textures/` — detailed ground, stone, wood, character-surface, and emblem textures
+- `tools/generate_textures.py` and `tools/generate_models.py` — regenerate the original assets using only Python's standard library
 
 See `assets/README.md` for asset details. Primitive fallbacks remain in the scripts if an asset cannot be imported.
 
